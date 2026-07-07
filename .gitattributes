@@ -1,0 +1,8 @@
+# Normalize line endings on checkin; let git manage the working-tree form per-OS.
+* text=auto eol=lf
+
+# Treat these as binary so git never munges them.
+*.vsix binary
+*.woff2 binary
+*.png binary
+*.svg text

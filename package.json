@@ -1,0 +1,98 @@
+{
+  "name": "chatenhancer",
+  "private": true,
+  "version": "0.2.0",
+  "displayName": "ChatEnhancer",
+  "description": "Read-only companion that makes GitHub Copilot Chat sessions legible: navigate, bookmark, and search.",
+  "publisher": "chatenhancer-dev",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-github-username/chatenhancer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-github-username/chatenhancer/issues"
+  },
+  "homepage": "https://github.com/your-github-username/chatenhancer#readme",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "chatenhancer",
+          "title": "ChatEnhancer",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "chatenhancer": [
+        {
+          "id": "chatenhancer.home",
+          "name": "Companion"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "chatenhancer.home",
+        "contents": "Open the ChatEnhancer companion beside your Copilot Chat to navigate, bookmark, and search the current session.\n[Open Companion](command:chatenhancer.openCompanion)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "chatenhancer.openCompanion",
+        "title": "Open Companion",
+        "category": "ChatEnhancer"
+      },
+      {
+        "command": "chatenhancer.showDiagnostics",
+        "title": "Show Diagnostics",
+        "category": "ChatEnhancer"
+      },
+      {
+        "command": "chatenhancer.clearReflection",
+        "title": "Clear In-Editor Code Changes",
+        "category": "ChatEnhancer"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "build": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "vscode:prepublish": "node esbuild.js --production",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/dompurify": "^3.0.5",
+    "@types/katex": "^0.16.8",
+    "@types/markdown-it": "^14.1.2",
+    "@types/markdown-it-footnote": "^3.0.4",
+    "@types/node": "^22.10.0",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.9.2",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "dependencies": {
+    "dompurify": "^3.4.11",
+    "highlight.js": "^11.11.1",
+    "katex": "^0.17.0",
+    "markdown-it": "^14.3.0",
+    "markdown-it-footnote": "^4.0.0",
+    "mermaid": "^11.16.0"
+  }
+}
