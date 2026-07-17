@@ -1,13 +1,13 @@
-# ChatEnhancer
+# Chat LandMarks
 
 A **read-only** VS Code companion that makes **GitHub Copilot Chat** sessions legible. It reads Copilot's
 on-disk session transcript and renders its own navigable view beside the real Copilot panel, so you can
 scan, bookmark, group, and explain a long conversation without scrolling endlessly.
 
-Everything is local and read-only — ChatEnhancer never modifies your Copilot session, and nothing leaves
+Everything is local and read-only — Chat LandMarks never modifies your Copilot session, and nothing leaves
 your machine.
 
-> **Status:** actively built through v5. 202 unit tests green. Packaged as `chatenhancer-0.2.0.vsix`.
+> **Status:** actively built through v5. 202 unit tests green. Packaged as `chat-landmarks-0.2.0.vsix`.
 
 ## Features
 
@@ -34,12 +34,12 @@ your machine.
 
 ## Install (for users)
 
-You do **not** need to build anything to use ChatEnhancer — just install the packaged `.vsix`.
+You do **not** need to build anything to use Chat LandMarks — just install the packaged `.vsix`.
 
-1. Download `chatenhancer-<version>.vsix` from the [**Releases**](../../releases) page.
+1. Download `chat-landmarks-<version>.vsix` from the [**Releases**](../../releases) page.
 2. In VS Code, open the Command Palette (`Cmd/Ctrl+Shift+P`) → **Extensions: Install from VSIX…** and pick
    the downloaded file. (Or, from the Extensions view `⋯` menu → **Install from VSIX…**.)
-3. Reload if prompted. Open the **ChatEnhancer** icon in the Activity Bar, or run **ChatEnhancer: Open
+3. Reload if prompted. Open the **Chat LandMarks** icon in the Activity Bar, or run **Chat LandMarks: Open
    Companion** from the Command Palette, to open the companion beside Copilot Chat.
 
 Requires VS Code `1.90.0` or newer.
@@ -54,8 +54,8 @@ npm run build     # bundle to dist/ (esbuild)
 npm run package   # build the shareable .vsix (vsce)
 ```
 
-Press **F5** ("Run ChatEnhancer") to launch an Extension Development Host, then open the companion from the
-Activity Bar icon, the `★ ChatEnhancer` status-bar item, or **ChatEnhancer: Open Companion**.
+Press **F5** ("Run Chat LandMarks") to launch an Extension Development Host, then open the companion from the
+Activity Bar icon, the `★ Chat LandMarks` status-bar item, or **Chat LandMarks: Open Companion**.
 
 ## How it works
 
@@ -87,7 +87,7 @@ git push --follow-tags
 
 ## Privacy
 
-Everything is local and read-only. ChatEnhancer reads local Copilot session files and writes only local
+Everything is local and read-only. Chat LandMarks reads local Copilot session files and writes only local
 preference/bookmark files in VS Code's global storage. AI explanations go through VS Code's Language Model
 API — your existing Copilot trust boundary. There is no telemetry and nothing is sent to any third party.
 

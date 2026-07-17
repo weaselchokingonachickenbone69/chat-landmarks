@@ -1,4 +1,4 @@
-# PRD — ChatEnhancer v3: "Explain"
+# PRD — Chat LandMarks v3: "Explain"
 
 > Status: DESIGN LOCKED, not yet built. Design produced by a grill-me round (decisions **V3-Q1 … V3-Q11** in
 > the session `plan.md`). Builds on the shipped v1 (conversation reader) and v2 (code changes), which are
@@ -20,7 +20,7 @@ and without sending anything outside my existing Copilot trust boundary.
 
 ## Solution
 
-ChatEnhancer v3 adds an **"Explain"** action to every turn. When I expand a turn and click **✨ Explain**, the
+Chat LandMarks v3 adds an **"Explain"** action to every turn. When I expand a turn and click **✨ Explain**, the
 companion assembles a bounded summary of everything about that turn — the prompt, Copilot's answer, the
 reconstructed code changes, and any terminal commands — and asks a language model (via VS Code's own Language
 Model API, using my existing Copilot access) to explain it. The explanation **streams live** into a

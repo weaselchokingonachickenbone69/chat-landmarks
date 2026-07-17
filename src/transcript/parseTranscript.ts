@@ -17,12 +17,48 @@ export function parseTranscript(raw: string): Session {
   const state = replay(raw);
   const requests: any[] = state?.requests ?? [];
 
+  const turns: Turn[] = [];
+  for (const request of requests) {
+    const parent = turns[turns.length - 1];
+    // System-initiated requests (terminal-completion notifications / "may need input" popups) are not
+    // user prompts — fold them under the user turn that caused them so only typed prompts head the list.
+    if (isSystemInitiated(request) && parent) {
+      foldFollowUp(parent, request);
+    } else {
+      turns.push(toTurn(request));
+    }
+  }
+
   return {
     version: state?.version ?? 0,
     sessionId: state?.sessionId ?? "",
     title: state?.customTitle ?? "",
-    turns: requests.map(toTurn),
+    turns,
   };
+}
+
+/** True when Copilot auto-generated this request rather than the user typing it. */
+function isSystemInitiated(request: any): boolean {
+  return request?.isSystemInitiated === true;
+}
+
+/** Folds a system-initiated follow-up's activity into the user turn that caused it. */
+function foldFollowUp(parent: Turn, request: any): void {
+  const { segments, filesChanged } = mapResponseParts(request?.response);
+  parent.answer.push({ kind: "followup", label: followUpLabel(request) });
+  for (const segment of segments) parent.answer.push(segment);
+  for (const file of filesChanged) {
+    if (!parent.filesChanged.includes(file)) parent.filesChanged.push(file);
+  }
+  parent.followUpIds.push(request?.requestId ?? "");
+  // The newest activity under this turn drives the "still generating" signal.
+  parent.complete = request?.result != null;
+}
+
+/** A human divider label for a folded follow-up (e.g. "` npm run build ` completed"). */
+function followUpLabel(request: any): string {
+  const label = request?.systemInitiatedLabel;
+  return typeof label === "string" && label.trim().length > 0 ? label : "Terminal follow-up";
 }
 
 /** Replays the append-log into the reconstructed raw session state (shared with metadata parsing). */
@@ -44,6 +80,7 @@ function toTurn(request: any): Turn {
     // Copilot writes `result` (timings/metadata) only when the response is finished. Its absence on the
     // newest request is our "still generating" signal.
     complete: request?.result != null,
+    followUpIds: [],
   };
 }
 

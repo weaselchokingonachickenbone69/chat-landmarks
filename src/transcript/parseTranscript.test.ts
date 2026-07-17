@@ -152,6 +152,126 @@ describe("parseTranscript", () => {
     expect(turn.mode).toBe("agent");
   });
 
+  it("merges a folded follow-up's changed files into the parent, de-duplicated", () => {
+    const editPart = (uri: string) => ({ kind: "textEditGroup", uri, edits: [], done: true });
+    const raw = jsonl({
+      kind: 0,
+      v: {
+        requests: [
+          { requestId: "u1", message: { text: "edit" }, response: [editPart("file:///a.ts")] },
+          {
+            requestId: "sys1",
+            isSystemInitiated: true,
+            message: { text: "[Terminal notification]" },
+            response: [editPart("file:///a.ts"), editPart("file:///b.ts")],
+          },
+        ],
+      },
+    });
+
+    const turn = parseTranscript(raw).turns[0]!;
+
+    expect(turn.filesChanged).toEqual(["file:///a.ts", "file:///b.ts"]);
+  });
+
+  it("records each folded follow-up's requestId on the parent so its code changes stay attributable", () => {
+    const raw = jsonl({
+      kind: 0,
+      v: {
+        requests: [
+          { requestId: "u1", message: { text: "go" } },
+          { requestId: "sys1", isSystemInitiated: true, message: { text: "[n1]" } },
+          { requestId: "sys2", isSystemInitiated: true, message: { text: "[n2]" } },
+        ],
+      },
+    });
+
+    const turn = parseTranscript(raw).turns[0]!;
+
+    expect(turn.followUpIds).toEqual(["sys1", "sys2"]);
+    expect(parseTranscript(raw).turns).toHaveLength(1);
+  });
+
+  it("keeps a leading system-initiated request standalone when no user turn precedes it", () => {
+    const raw = jsonl({
+      kind: 0,
+      v: {
+        requests: [
+          { requestId: "sys0", isSystemInitiated: true, message: { text: "[startup notification]" } },
+          { requestId: "u1", message: { text: "first real prompt" } },
+        ],
+      },
+    });
+
+    const session = parseTranscript(raw);
+
+    expect(session.turns.map((t) => t.id)).toEqual(["sys0", "u1"]);
+    expect(session.turns[0]?.followUpIds).toEqual([]);
+  });
+
+  it("propagates liveness to the parent: an unfinished folded follow-up keeps the turn generating", () => {
+    const raw = jsonl({
+      kind: 0,
+      v: {
+        requests: [
+          { requestId: "u1", message: { text: "go" }, result: { timings: {} } },
+          { requestId: "sys1", isSystemInitiated: true, message: { text: "[still running]" } },
+        ],
+      },
+    });
+
+    const turn = parseTranscript(raw).turns[0]!;
+
+    expect(turn.complete).toBe(false);
+  });
+
+  it("folds a system-initiated follow-up's answer under the parent behind a labeled divider", () => {
+    const raw = jsonl({
+      kind: 0,
+      v: {
+        requests: [
+          { requestId: "u1", message: { text: "run the build" }, response: [{ value: "Sure, building now." }] },
+          {
+            requestId: "sys1",
+            isSystemInitiated: true,
+            systemInitiatedLabel: "` npm run build ` completed",
+            message: { text: "[Terminal abc notification: command completed]" },
+            response: [{ value: "The build finished with no errors." }],
+          },
+        ],
+      },
+    });
+
+    const turn = parseTranscript(raw).turns[0]!;
+
+    expect(turn.answer.map((s) => s.kind)).toEqual(["markdown", "followup", "markdown"]);
+    const divider = turn.answer[1] as Extract<(typeof turn.answer)[number], { kind: "followup" }>;
+    expect(divider.label).toBe("` npm run build ` completed");
+    const folded = turn.answer[2] as Extract<(typeof turn.answer)[number], { kind: "markdown" }>;
+    expect(folded.text).toContain("The build finished");
+  });
+
+  it("does not surface a system-initiated request (terminal notification) as a top-level turn", () => {
+    const raw = jsonl({
+      kind: 0,
+      v: {
+        requests: [
+          { requestId: "u1", message: { text: "run the build" } },
+          {
+            requestId: "sys1",
+            isSystemInitiated: true,
+            systemInitiatedLabel: "` npm run build ` completed",
+            message: { text: "[Terminal abc notification: command completed]" },
+          },
+        ],
+      },
+    });
+
+    const session = parseTranscript(raw);
+
+    expect(session.turns.map((t) => t.id)).toEqual(["u1"]);
+  });
+
   it("marks a turn complete once its request carries a result, and generating (incomplete) until then", () => {
     const generating = parseTranscript(
       jsonl({ kind: 0, v: { requests: [{ requestId: "r1", message: { text: "go" } }] } }),

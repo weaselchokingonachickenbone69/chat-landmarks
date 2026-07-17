@@ -1,19 +1,19 @@
 {
-  "name": "chatenhancer",
+  "name": "chat-landmarks",
   "private": true,
   "version": "0.2.0",
-  "displayName": "ChatEnhancer",
+  "displayName": "Chat LandMarks",
   "description": "Read-only companion that makes GitHub Copilot Chat sessions legible: navigate, bookmark, and search.",
-  "publisher": "chatenhancer-dev",
+  "publisher": "chat-landmarks-dev",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/your-github-username/chatenhancer.git"
+    "url": "https://github.com/weaselchokingonachickenbone69/chat-landmarks.git"
   },
   "bugs": {
-    "url": "https://github.com/your-github-username/chatenhancer/issues"
+    "url": "https://github.com/weaselchokingonachickenbone69/chat-landmarks/issues"
   },
-  "homepage": "https://github.com/your-github-username/chatenhancer#readme",
+  "homepage": "https://github.com/weaselchokingonachickenbone69/chat-landmarks#readme",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -28,41 +28,41 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "chatenhancer",
-          "title": "ChatEnhancer",
+          "id": "chatLandmarks",
+          "title": "Chat LandMarks",
           "icon": "media/icon.svg"
         }
       ]
     },
     "views": {
-      "chatenhancer": [
+      "chatLandmarks": [
         {
-          "id": "chatenhancer.home",
+          "id": "chatLandmarks.home",
           "name": "Companion"
         }
       ]
     },
     "viewsWelcome": [
       {
-        "view": "chatenhancer.home",
-        "contents": "Open the ChatEnhancer companion beside your Copilot Chat to navigate, bookmark, and search the current session.\n[Open Companion](command:chatenhancer.openCompanion)"
+        "view": "chatLandmarks.home",
+        "contents": "Open the Chat LandMarks companion beside your Copilot Chat to navigate, bookmark, and search the current session.\n[Open Companion](command:chatLandmarks.openCompanion)"
       }
     ],
     "commands": [
       {
-        "command": "chatenhancer.openCompanion",
+        "command": "chatLandmarks.openCompanion",
         "title": "Open Companion",
-        "category": "ChatEnhancer"
+        "category": "Chat LandMarks"
       },
       {
-        "command": "chatenhancer.showDiagnostics",
+        "command": "chatLandmarks.showDiagnostics",
         "title": "Show Diagnostics",
-        "category": "ChatEnhancer"
+        "category": "Chat LandMarks"
       },
       {
-        "command": "chatenhancer.clearReflection",
+        "command": "chatLandmarks.clearReflection",
         "title": "Clear In-Editor Code Changes",
-        "category": "ChatEnhancer"
+        "category": "Chat LandMarks"
       }
     ]
   },

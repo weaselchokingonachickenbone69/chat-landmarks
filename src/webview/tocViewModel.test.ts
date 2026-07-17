@@ -4,7 +4,7 @@ import type { Session } from "../transcript/types";
 import type { Bookmark } from "../bookmarks/BookmarkStore";
 
 function turn(id: string, prompt: string): Session["turns"][number] {
-  return { id, prompt, answer: [], filesChanged: [], timestamp: 0, modelId: "", mode: "" };
+  return { id, prompt, answer: [], filesChanged: [], timestamp: 0, modelId: "", mode: "", followUpIds: [] };
 }
 
 function session(...ids: [string, string][]): Session {

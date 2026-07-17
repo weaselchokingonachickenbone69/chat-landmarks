@@ -95,7 +95,7 @@ export function renderShellHtml(opts: ShellOptions): string {
     </aside>
   </div>
   <button id="new-pill" class="new-pill" hidden data-tip="Scroll to the newest turn">New turns &#8595;</button>
-  <button id="gear" class="gear" data-tip="ChatEnhancer settings" aria-label="Settings">
+  <button id="gear" class="gear" data-tip="Chat LandMarks settings" aria-label="Settings">
     <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M9.1 4.4 8.6 2H7.4l-.5 2.4-.7.3-2-1.3-.9.8 1.3 2-.3.7L2 8.1v1.1l2.4.5.3.7-1.3 2 .8.9 2-1.3.7.3.5 2.4h1.1l.5-2.4.7-.3 2 1.3.9-.8-1.3-2 .3-.7 2.4-.5V7.4l-2.4-.5-.3-.7 1.3-2-.8-.9-2 1.3-.7-.3ZM8 10.5A2.5 2.5 0 1 1 8 5.5a2.5 2.5 0 0 1 0 5Z"/></svg>
   </button>
   <script nonce="${nonce}">${clientScript()}</script>
@@ -108,11 +108,32 @@ function styles(): string {
   return `
     :root { color-scheme: light dark; --rail-w: 260px; }
     /* Color contrast (settings): a global filter over the WHOLE view so every color shifts together —
-       text, code, backgrounds, borders and the accent washes all get more (or less) contrast and
-       saturation. Normal applies no filter, so it's exactly the editor theme. */
-    body.contrast-low { filter: contrast(0.9) saturate(0.88); }
-    body.contrast-high { filter: contrast(1.16) saturate(1.14); }
-    body.contrast-extra { filter: contrast(1.34) saturate(1.3); }
+       text, code, backgrounds, borders and the accent washes. Normal applies no filter, so it's exactly
+       the editor theme.
+
+       This MUST be theme-aware. The contrast() filter is symmetric around middle-grey, so it pushes every
+       color AWAY from grey: toward white if it's already light, toward black if it's already dark. On a
+       LIGHT theme that's exactly right — content is dark, so more contrast drives it toward black against
+       the light background. But on a DARK theme the structural colors (borders, separators, dim text) sit
+       BELOW middle-grey, so a plain contrast() bump would drag them toward black and they'd vanish into the
+       dark background. So for dark themes we go brightness-forward instead: lift the dim lines/text toward
+       WHITE (more visible) with only a gentle contrast() nudge, which keeps the editor background nearly
+       put and keeps bright text crisp. VS Code marks the active theme with a body class (same signal
+       enrich.ts uses): vscode-dark / vscode-high-contrast = dark. */
+
+    /* Light themes (default): raise contrast by driving colors toward black on the light background. */
+    body.contrast-low   { filter: contrast(0.78) saturate(0.72); }
+    body.contrast-high  { filter: contrast(1.28) saturate(1.24); }
+    body.contrast-extra { filter: contrast(1.6) saturate(1.5); }
+
+    /* Dark themes: drive structural colors toward WHITE (brighter) so lines/text stand out instead of
+       collapsing into the dark background. More specific, so these win over the light rules above. */
+    body.vscode-dark.contrast-low,
+    body.vscode-high-contrast.contrast-low   { filter: brightness(0.9) contrast(0.94) saturate(0.78); }
+    body.vscode-dark.contrast-high,
+    body.vscode-high-contrast.contrast-high  { filter: brightness(1.28) contrast(1.1) saturate(1.24); }
+    body.vscode-dark.contrast-extra,
+    body.vscode-high-contrast.contrast-extra { filter: brightness(1.6) contrast(1.18) saturate(1.5); }
     * { box-sizing: border-box; }
     body {
       margin: 0; height: 100vh; display: flex; flex-direction: column;
@@ -513,10 +534,25 @@ function styles(): string {
       margin-top: 6px; padding: 8px 10px; font-size: 0.9em; overflow-wrap: anywhere;
       border-left: 2px solid var(--vscode-widget-border, rgba(128,128,128,0.3)); opacity: 0.85;
     }
+
+    /* Divider marking a folded system-initiated follow-up (terminal completion / "may need input"). */
+    .followup {
+      display: flex; align-items: center; gap: 6px; min-width: 0;
+      margin: 12px 0 6px; padding-top: 8px;
+      border-top: 1px dashed var(--vscode-widget-border, rgba(128,128,128,0.3));
+      font-size: 0.82em; opacity: 0.72;
+    }
+    .followup .fu-ico { flex: 0 0 auto; opacity: 0.85; }
+    .followup .fu-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .followup .fu-label code {
+      font-size: 0.95em; padding: 0 3px; border-radius: 3px;
+      background: var(--vscode-textCodeBlock-background, rgba(128,128,128,0.12));
+    }
+
     mark { background: var(--vscode-editor-findMatchHighlightBackground, rgba(234,192,32,0.4)); color: inherit; border-radius: 2px; }
 
     /* ---- custom tooltip ---- */
-    .ce-tip {
+    .cl-tip {
       position: fixed; z-index: 50; pointer-events: none; opacity: 0;
       transition: opacity 0.08s ease; max-width: 260px; white-space: normal;
       padding: 3px 8px; border-radius: 4px; font-size: 0.82em; line-height: 1.35;
@@ -525,7 +561,7 @@ function styles(): string {
       border: 1px solid var(--vscode-editorHoverWidget-border, var(--vscode-widget-border, rgba(128,128,128,0.35)));
       box-shadow: 0 2px 8px var(--vscode-widget-shadow, rgba(0,0,0,0.3));
     }
-    .ce-tip.show { opacity: 1; }
+    .cl-tip.show { opacity: 1; }
 
     /* ---- rich content: code highlight (theme-aware), mermaid, math ---- */
     .answer pre code.hljs { display: block; }

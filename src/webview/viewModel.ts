@@ -119,6 +119,7 @@ function answerText(segments: AnswerSegment[]): string {
       if (s.kind === "tool") return s.title;
       if (s.kind === "fileaction") return `${s.verb} ${s.label}`;
       if (s.kind === "markdown") return refPlaceholdersToLabels(s.text, s.refs);
+      if (s.kind === "followup") return s.label;
       return s.text;
     })
     .join(" ");
@@ -157,6 +158,11 @@ function renderSegment(segment: AnswerSegment): string {
   }
   if (segment.kind === "fileaction") {
     return `<div class="fa-solo">${fileActionRow(segment)}</div>`;
+  }
+  if (segment.kind === "followup") {
+    return `<div class="followup"><span class="fu-ico" aria-hidden="true">&#8627;</span><span class="fu-label">${renderInlineWithPills(
+      segment.label,
+    )}</span></div>`;
   }
   return renderTool(segment);
 }

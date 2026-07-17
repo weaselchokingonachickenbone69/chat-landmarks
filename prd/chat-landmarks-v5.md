@@ -1,6 +1,6 @@
 ## Problem Statement
 
-ChatEnhancer's behavior is currently fixed or scattered. A couple of preferences exist but live in
+Chat LandMarks's behavior is currently fixed or scattered. A couple of preferences exist but live in
 inconsistent places: one is a native VS Code setting (confirm-before-delete), others are implicit defaults
 baked into the code (double-click renames a bookmark, the Contents pane remembers its last open state), and
 the AI "Explain" feature always produces the same sectioned output in the same voice with no way to tune it.

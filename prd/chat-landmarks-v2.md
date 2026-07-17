@@ -1,7 +1,7 @@
-# PRD — ChatEnhancer v2: "Show code changes"
+# PRD — Chat LandMarks v2: "Show code changes"
 
 > Status: **BUILT** (all 9 issues 016–024 implemented; deep modules TDD'd, 78 tests green, typecheck clean,
-> `chatenhancer-0.2.0.vsix` packaged, buildTag **V2-1**). HITL polish (issue 024) awaits the user's live
+> `chat-landmarks-0.2.0.vsix` packaged, buildTag **V2-1**). HITL polish (issue 024) awaits the user's live
 > visual review. Design produced by a grill-me round (decisions **V2-1 … V2-12** in the session `plan.md`)
 > and validated by a read-only reconstruction spike (`files/spike-codediff2.js`): **298 byte-exact
 > reconstructions**, 97% faithful "before" extraction, correct created/deleted/modified handling, joined to
@@ -22,7 +22,7 @@ was most recently active.
 
 ## Solution
 
-ChatEnhancer v2 makes each turn's **code changes** a first-class, inspectable part of the companion, while
+Chat LandMarks v2 makes each turn's **code changes** a first-class, inspectable part of the companion, while
 keeping the companion strictly **read-only and local**. When I expand a turn, a calm, collapsed-by-default
 **"Code changes (N files) ›"** section appears beneath the answer. Expanding it lists the files that turn
 touched — each with a git-style badge (new / deleted / renamed / modified) and `+adds −dels` counts — and

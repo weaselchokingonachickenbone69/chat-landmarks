@@ -79,7 +79,7 @@ let output: vscode.OutputChannel | undefined;
 let lastDiagnostics: string[] = [];
 
 /** Read-only virtual documents backing the "Open full diff" native editor. */
-const DIFF_SCHEME = "chatenhancer-diff";
+const DIFF_SCHEME = "chatlandmarks-diff";
 const diffDocs = new Map<string, string>();
 let diffSeq = 0;
 
@@ -126,9 +126,9 @@ const EMPTY_SESSION: Session = { version: 0, sessionId: "", title: "", turns: []
 
 export function activate(context: vscode.ExtensionContext): void {
   extContext = context;
-  output = vscode.window.createOutputChannel("ChatEnhancer");
+  output = vscode.window.createOutputChannel("Chat LandMarks");
   context.subscriptions.push(output);
-  log(`[activate] v0.2.0 buildTag=V5-5 platform=${process.platform}`);
+  log(`[activate] v0.2.0 buildTag=V5-8 platform=${process.platform}`);
 
   bookmarksPath = path.join(context.globalStorageUri.fsPath, "bookmarks.json");
   const persist = debounce((all: Bookmark[]) => void saveBookmarks(bookmarksPath, all), 300);
@@ -159,16 +159,16 @@ export function activate(context: vscode.ExtensionContext): void {
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand("chatenhancer.openCompanion", () => openCompanion(context)),
-    vscode.commands.registerCommand("chatenhancer.showDiagnostics", () => {
+    vscode.commands.registerCommand("chatLandmarks.openCompanion", () => openCompanion(context)),
+    vscode.commands.registerCommand("chatLandmarks.showDiagnostics", () => {
       output?.show(true);
     }),
-    vscode.commands.registerCommand("chatenhancer.clearReflection", () => clearReflection()),
+    vscode.commands.registerCommand("chatLandmarks.clearReflection", () => clearReflection()),
   );
 
   // Reflection: created lazily; registered here for disposal + auto-clear listeners.
   reflectStatus = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
-  reflectStatus.command = "chatenhancer.clearReflection";
+  reflectStatus.command = "chatLandmarks.clearReflection";
   context.subscriptions.push(reflectStatus);
   context.subscriptions.push(
     // Editing a reflected file invalidates the line mapping — clear to avoid stale highlights.
@@ -203,20 +203,20 @@ export function activate(context: vscode.ExtensionContext): void {
     getTreeItem: (element) => element,
   };
   context.subscriptions.push(
-    vscode.window.registerTreeDataProvider("chatenhancer.home", homeProvider),
+    vscode.window.registerTreeDataProvider("chatLandmarks.home", homeProvider),
   );
 
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
-  status.text = "$(bookmark) ChatEnhancer";
-  status.tooltip = "Open the ChatEnhancer companion";
-  status.command = "chatenhancer.openCompanion";
+  status.text = "$(bookmark) Chat LandMarks";
+  status.tooltip = "Open the Chat LandMarks companion";
+  status.command = "chatLandmarks.openCompanion";
   status.show();
   context.subscriptions.push(status);
 
   // Revive the companion panel VS Code persists across window reloads, instead of leaving a dead blank
   // webview. We re-wire and re-render it, then repopulate from disk.
   context.subscriptions.push(
-    vscode.window.registerWebviewPanelSerializer("chatenhancer.companion", {
+    vscode.window.registerWebviewPanelSerializer("chatLandmarks.companion", {
       deserializeWebviewPanel: async (revived) => {
         if (panel) {
           // A live panel already exists — drop the stale restored one to avoid a duplicate/blank pane.
@@ -244,8 +244,8 @@ export function deactivate(): void {
 async function openCompanion(context: vscode.ExtensionContext): Promise<void> {
   if (!panel) {
     panel = vscode.window.createWebviewPanel(
-      "chatenhancer.companion",
-      "ChatEnhancer",
+      "chatLandmarks.companion",
+      "Chat LandMarks",
       { viewColumn: vscode.ViewColumn.Beside, preserveFocus: false },
       webviewOptions(context),
     );
@@ -492,10 +492,35 @@ function rebuildModel(): void {
 function codeFileCounts(): Map<string, number> {
   const counts = new Map<string, number>();
   if (!codeTimeline) return counts;
+  const owner = ownerOfRequest();
+  // Union file uris per owning turn so a file touched by both a turn and its folded follow-ups counts once.
+  const urisByOwner = new Map<string, Set<string>>();
   for (const requestId of codeTimeline.changedRequestIds) {
-    counts.set(requestId, codeTimeline.summaryFor(requestId).length);
+    const ownerId = owner.get(requestId) ?? requestId;
+    let set = urisByOwner.get(ownerId);
+    if (!set) { set = new Set<string>(); urisByOwner.set(ownerId, set); }
+    for (const file of codeTimeline.summaryFor(requestId)) set.add(file.uri);
   }
+  for (const [ownerId, set] of urisByOwner) counts.set(ownerId, set.size);
   return counts;
+}
+
+/** Maps every request id (turns + their folded system-initiated follow-ups) to its owning user turn id. */
+function ownerOfRequest(): Map<string, string> {
+  const map = new Map<string, string>();
+  if (!currentSession) return map;
+  for (const turn of currentSession.turns) {
+    map.set(turn.id, turn.id);
+    for (const followUpId of turn.followUpIds ?? []) map.set(followUpId, turn.id);
+  }
+  return map;
+}
+
+/** A turn's own request id plus any folded follow-up ids, in chronological order. */
+function changeIdsForTurn(turnId: string): string[] {
+  const turn = currentSession?.turns.find((t) => t.id === turnId);
+  const followUps = turn?.followUpIds ?? [];
+  return followUps.length > 0 ? [turnId, ...followUps] : [turnId];
 }
 
 /* ------------------------------------------------------------------ *
@@ -527,7 +552,9 @@ function memberIdsForRange(startId: string, endId: string): string[] {
 /** The NET code changes across a group's range (union of files, first-before → last-after). */
 function changesForRange(startId: string, endId: string): FileChange[] {
   if (!codeTimeline) return [];
-  const perMember = memberIdsForRange(startId, endId).map((id) => codeTimeline!.changesFor(id));
+  const perMember = memberIdsForRange(startId, endId)
+    .flatMap((id) => changeIdsForTurn(id))
+    .map((id) => codeTimeline!.changesFor(id));
   return aggregateRangeChanges(perMember);
 }
 
@@ -535,7 +562,11 @@ function changesForRange(startId: string, endId: string): FileChange[] {
 function changesForScope(scopeId: string): FileChange[] {
   const group = parseGroupScope(scopeId);
   if (group) return changesForRange(group.startId, group.endId);
-  return codeTimeline ? codeTimeline.changesFor(scopeId) : [];
+  if (!codeTimeline) return [];
+  const ids = changeIdsForTurn(scopeId);
+  // No folded follow-ups → the exact single-turn path (unchanged behavior). Otherwise net the turn + follow-ups.
+  if (ids.length === 1) return codeTimeline.changesFor(scopeId);
+  return aggregateRangeChanges(ids.map((id) => codeTimeline!.changesFor(id)));
 }
 
 /** A short human label for a scope (used in the reflect status bar). */
@@ -571,7 +602,7 @@ async function confirmDeleteBookmark(bookmark: Bookmark | undefined, isGroup: bo
   const named = bookmark?.description ? `"${bookmark.description}"` : `this ${noun}`;
   const choice = await vscode.window.showWarningMessage(
     `Delete ${named}?`,
-    { modal: true, detail: "The turns themselves are not affected. You can turn this confirmation off in ChatEnhancer settings (the gear, bottom-left)." },
+    { modal: true, detail: "The turns themselves are not affected. You can turn this confirmation off in Chat LandMarks settings (the gear, bottom-left)." },
     "Delete",
   );
   return choice === "Delete";
@@ -631,7 +662,7 @@ async function handleMessage(msg: any): Promise<void> {
     }
     case "restoreDefaultSettings": {
       const choice = await vscode.window.showWarningMessage(
-        "Restore all ChatEnhancer settings to their defaults?",
+        "Restore all Chat LandMarks settings to their defaults?",
         { modal: true, detail: "This resets behavior, AI Explain, and appearance settings. Your bookmarks and explanations are not affected." },
         "Restore defaults",
       );
@@ -702,7 +733,7 @@ async function handleMessage(msg: any): Promise<void> {
       store.addRange(sessionId, msg.startId, msg.endId, name && name.length > 0 ? name : null);
       rebuildModel();
       const label = name && name.length > 0 ? `"${name}"` : "Group";
-      vscode.window.setStatusBarMessage(`ChatEnhancer: ${label} saved — open Contents to view it.`, 4000);
+      vscode.window.setStatusBarMessage(`Chat LandMarks: ${label} saved — open Contents to view it.`, 4000);
       return;
     }
     case "requestCodeChanges": {
@@ -792,7 +823,7 @@ function reflectTurn(scopeId: string): void {
   const changes = changesForScope(scopeId).filter((c) => c.after !== "" && !classifyContent(c.before, c.after));
   if (changes.length === 0) {
     clearReflection(); // nothing to show here — don't leave a previous reflection misleadingly active
-    vscode.window.showInformationMessage("ChatEnhancer: no reflectable code changes here.");
+    vscode.window.showInformationMessage("Chat LandMarks: no reflectable code changes here.");
     return;
   }
 
@@ -811,8 +842,8 @@ function reflectTurn(scopeId: string): void {
     const anyOpenButDrifted = changes.some((c) => visibleEditorsFor(c.uri).length > 0);
     vscode.window.setStatusBarMessage(
       anyOpenButDrifted
-        ? "ChatEnhancer: those files changed since \u2014 open a diff to compare."
-        : "ChatEnhancer: open a changed file (below) to see these edits highlighted.",
+        ? "Chat LandMarks: those files changed since \u2014 open a diff to compare."
+        : "Chat LandMarks: open a changed file (below) to see these edits highlighted.",
       5000,
     );
   }
@@ -901,7 +932,7 @@ function clearReflection(silent = false): void {
 function updateReflectStatus(): void {
   if (!reflectStatus || !reflection) return;
   reflectStatus.text = `$(eye) ${reflection.label} changes`;
-  reflectStatus.tooltip = "ChatEnhancer is showing these changes in the editor — click to clear";
+  reflectStatus.tooltip = "Chat LandMarks is showing these changes in the editor — click to clear";
   reflectStatus.show();
 }
 
@@ -1180,7 +1211,7 @@ async function buildExplainInput(turnId: string): Promise<ExplainTurnInput | und
   }
 
   const files: ExplainFileChange[] = [];
-  const changes = codeTimeline ? codeTimeline.changesFor(turnId) : [];
+  const changes = changesForScope(turnId);
   for (const change of changes) {
     const contentKind = classifyContent(change.before, change.after);
     if (contentKind) {
@@ -1286,7 +1317,7 @@ async function openDiskFile(uri: string): Promise<void> {
     const doc = await vscode.workspace.openTextDocument(target);
     await vscode.window.showTextDocument(doc, { preview: true, viewColumn: vscode.ViewColumn.One });
   } catch {
-    vscode.window.showWarningMessage("ChatEnhancer: couldn't open that file (it may have moved or been deleted).");
+    vscode.window.showWarningMessage("Chat LandMarks: couldn't open that file (it may have moved or been deleted).");
   }
 }
 
@@ -1326,7 +1357,7 @@ async function pickSession(): Promise<void> {
   ];
 
   const choice = await vscode.window.showQuickPick(items, {
-    title: "ChatEnhancer — switch session",
+    title: "Chat LandMarks — switch session",
     placeHolder: "Pick a session to pin, or follow the latest",
   });
   if (!choice) return;

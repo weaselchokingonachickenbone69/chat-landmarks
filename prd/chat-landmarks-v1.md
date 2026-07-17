@@ -1,4 +1,4 @@
-# PRD — Copilot Chat Companion (working title "ChatEnhancer"), v1
+# PRD — Copilot Chat Companion (working title "Chat LandMarks"), v1
 
 > Status: v1 BUILT (all 8 issues implemented, 39 tests green, packaged). Name/branding deferred. This PRD
 > covers v1 only; later stages (code-diffs, AI "Explain", ranges/chapters, cross-session library) are listed

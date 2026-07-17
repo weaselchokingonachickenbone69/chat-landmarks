@@ -1,8 +1,8 @@
 // Bundled webview enrichment: sanitize + syntax highlight + math + diagrams.
 // Built by esbuild (iife) to dist/webview-enrich.js and loaded via a nonced <script src>.
 // Exposes two globals the inline client script calls:
-//   window.chatEnhancerSanitize(htmlString) -> safe html string
-//   window.chatEnhancerEnrich(containerEl)  -> highlight code, render math, render mermaid
+//   window.chatLandmarksSanitize(htmlString) -> safe html string
+//   window.chatLandmarksEnrich(containerEl)  -> highlight code, render math, render mermaid
 import DOMPurify from "dompurify";
 import hljs from "highlight.js";
 import renderMathInElement from "katex/contrib/auto-render";
@@ -11,9 +11,9 @@ import { fileIconHtml } from "./fileIcons";
 
 declare global {
   interface Window {
-    chatEnhancerSanitize: (html: string) => string;
-    chatEnhancerEnrich: (container: HTMLElement) => void;
-    chatEnhancerFileIcon: (nameOrUri: string) => string;
+    chatLandmarksSanitize: (html: string) => string;
+    chatLandmarksEnrich: (container: HTMLElement) => void;
+    chatLandmarksFileIcon: (nameOrUri: string) => string;
   }
 }
 
@@ -123,9 +123,9 @@ function enrich(container: HTMLElement): void {
   renderMath(container);
 }
 
-window.chatEnhancerSanitize = sanitize;
-window.chatEnhancerEnrich = enrich;
-window.chatEnhancerFileIcon = fileIconHtml;
+window.chatLandmarksSanitize = sanitize;
+window.chatLandmarksEnrich = enrich;
+window.chatLandmarksFileIcon = fileIconHtml;
 // Signal the inline client that enrichment helpers are ready — it re-renders if content is already shown
 // (the client script runs first and paints the loading skeleton; this bundle is deferred).
-window.dispatchEvent(new Event("chatenhancer:ready"));
+window.dispatchEvent(new Event("chatLandmarks:ready"));

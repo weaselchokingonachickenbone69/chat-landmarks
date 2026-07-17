@@ -49,7 +49,7 @@ const TIGHT_BP = 420;
 
 /* ---- custom tooltip (reliable; native title tooltips are flaky in webviews) ---- */
 const tipEl = document.createElement("div");
-tipEl.className = "ce-tip";
+tipEl.className = "cl-tip";
 document.body.appendChild(tipEl);
 let tipTimer;
 function showTip(el) {
@@ -108,7 +108,7 @@ function highlight(text, query) {
 }
 
 function safeAnswer(html) {
-  return (window.chatEnhancerSanitize ? window.chatEnhancerSanitize(html) : "");
+  return (window.chatLandmarksSanitize ? window.chatLandmarksSanitize(html) : "");
 }
 
 function turnHtml(t) {
@@ -382,7 +382,7 @@ function filePillHtml(uri, label) {
   const safeUri = escapeHtml(uri);
   const text = escapeHtml(label || uri);
   return '<span class="file-pill" data-openfile="' + safeUri + '" data-tip="Open ' + text + '">'
-    + (window.chatEnhancerFileIcon ? window.chatEnhancerFileIcon(uri || label) : "")
+    + (window.chatLandmarksFileIcon ? window.chatLandmarksFileIcon(uri || label) : "")
     + text + "</span>";
 }
 
@@ -602,8 +602,8 @@ function renderStack() {
     ? visible.map(turnHtml).join("\n")
     : '<div class="no-matches">No turns match the current filter.</div>';
 
-  if (window.chatEnhancerEnrich) {
-    stack.querySelectorAll(".answer-body, .explain-md").forEach((el) => window.chatEnhancerEnrich(el));
+  if (window.chatLandmarksEnrich) {
+    stack.querySelectorAll(".answer-body, .explain-md").forEach((el) => window.chatLandmarksEnrich(el));
   }
   setupClamps();
   // Re-measure after layout settles (syntax highlight / fonts / images can change heights).
@@ -701,8 +701,8 @@ function renderFocusStack(stack) {
     + '<div class="focus-members-label">' + members.length + " turns in this group</div>"
     + members.map(turnHtml).join("\n");
 
-  if (window.chatEnhancerEnrich) {
-    stack.querySelectorAll(".answer-body, .explain-md").forEach((el) => window.chatEnhancerEnrich(el));
+  if (window.chatLandmarksEnrich) {
+    stack.querySelectorAll(".answer-body, .explain-md").forEach((el) => window.chatLandmarksEnrich(el));
   }
   setupClamps();
   requestAnimationFrame(setupClamps);
@@ -1417,7 +1417,7 @@ window.addEventListener("message", (e) => {
 
 // The enrichment bundle is deferred so it can't block this loading paint. When it's ready, re-render any
 // already-shown content so answers get sanitized/highlighted (covers the fast-load race).
-window.addEventListener("chatenhancer:ready", function () { if (!loading) render(); });
+window.addEventListener("chatLandmarks:ready", function () { if (!loading) render(); });
 
 // Show the loading state instantly on startup — the first session render may be many seconds away.
 render();

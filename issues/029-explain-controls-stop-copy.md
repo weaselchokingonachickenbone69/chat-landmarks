@@ -1,6 +1,6 @@
 ## Parent PRD
 
-`prd/chatenhancer-v3.md`
+`prd/chat-landmarks-v3.md`
 
 ## What to build
 

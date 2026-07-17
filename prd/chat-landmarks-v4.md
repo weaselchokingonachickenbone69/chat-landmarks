@@ -1,4 +1,4 @@
-# PRD — ChatEnhancer v4: "Turn Groups + Split-View ToC"
+# PRD — Chat LandMarks v4: "Turn Groups + Split-View ToC"
 
 > Status: DESIGN LOCKED, not yet built. Design produced by a grill-me round (decisions **V4-Q1 … V4-Q17** in
 > the session `plan.md`). Builds on the shipped v1 (conversation reader), v2 (code changes), and v3 (Explain),

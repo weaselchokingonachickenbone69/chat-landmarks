@@ -2,7 +2,7 @@
 
 ## Parent PRD
 
-`prd/chatenhancer-v1.md` (see the "v1 UI Refinements" milestone)
+`prd/chat-landmarks-v1.md` (see the "v1 UI Refinements" milestone)
 
 ## What to build
 
