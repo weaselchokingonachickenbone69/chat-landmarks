@@ -1,96 +1,161 @@
-# Chat LandMarks
+<div align="center">
 
-A **read-only** VS Code companion that makes **GitHub Copilot Chat** sessions legible. It reads Copilot's
-on-disk session transcript and renders its own navigable view beside the real Copilot panel, so you can
-scan, bookmark, group, and explain a long conversation without scrolling endlessly.
+# 🔖 Chat LandMarks
 
-Everything is local and read-only — Chat LandMarks never modifies your Copilot session, and nothing leaves
-your machine.
+### Make long GitHub Copilot Chat sessions legible.
 
-> **Status:** actively built through v5. 202 unit tests green. Packaged as `chat-landmarks-0.2.0.vsix`.
+Navigate, bookmark, group, and explain your Copilot conversation from a
+**read-only companion panel** that sits beside Chat and never touches it.
+
+[![Release](https://img.shields.io/github/v/release/weaselchokingonachickenbone69/chat-landmarks?sort=semver&display_name=tag&color=007ACC)](https://github.com/weaselchokingonachickenbone69/chat-landmarks/releases/latest)
+[![Release build](https://img.shields.io/github/actions/workflow/status/weaselchokingonachickenbone69/chat-landmarks/release.yml?label=release%20build)](https://github.com/weaselchokingonachickenbone69/chat-landmarks/actions/workflows/release.yml)
+![VS Code](https://img.shields.io/badge/VS%20Code-%5E1.90.0-007ACC?logo=visualstudiocode&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-208%20passing-brightgreen)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+**[Features](#features)** · **[Install](#install)** · **[Usage](#usage)** · **[Architecture](#architecture)** · **[Privacy](#privacy)** · **[License](#license)**
+
+</div>
+
+---
+
+> **Read-only. Local. Private.** Chat LandMarks never modifies your Copilot session, and nothing ever leaves your machine.
+
+## What it does
+
+GitHub Copilot Chat is great for the *current* question — but a long session becomes a wall of scrollback.
+The prompt you want is 40 turns up, the diff you need is buried in a tool call, and there's no way to mark
+"this one mattered."
+
+**Chat LandMarks reads Copilot's own on-disk session transcript and renders a parallel, navigable view beside
+it** — so you can scan the whole conversation at a glance, bookmark the turns that matter, see exactly what
+each prompt changed, and get an AI summary of any stretch, all without scrolling endlessly or touching your
+real chat.
+
+## Screenshots
+
+_Screenshots coming soon._
+
+<!-- To add screenshots: drop PNGs in docs/screenshots/ and uncomment the table below.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/companion.png" alt="Companion panel beside Copilot Chat" /><br/><sub>The companion beside Copilot Chat</sub></td>
+    <td width="50%"><img src="docs/screenshots/bookmarks.png" alt="Bookmarks and Contents rail" /><br/><sub>Bookmarks + Contents rail</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/code-changes.png" alt="Per-turn code changes" /><br/><sub>Per-turn code changes</sub></td>
+    <td width="50%"><img src="docs/screenshots/explain.png" alt="Explain a turn" /><br/><sub>Explain a turn or a group</sub></td>
+  </tr>
+</table>
+-->
 
 ## Features
 
-- **Conversation reader (v1)** — auto-follows your current Copilot session and renders every turn as a
-  collapsible "cloud box." Collapsed by default (prompt only, truncated with `…`); expand to see the full
-  prompt and Copilot's answer with safe Markdown, code blocks, action chips (edited / tool / reference)
-  inline in order, and reasoning behind a toggle.
-- **Bookmarks + Contents rail** — one-click star (with an optional name) marks a turn; a session-ordered
-  contents rail acts as a table of contents you can click to jump and highlight. Rename / delete on hover.
-- **Filter bar** — text search over prompt + answer + label with match highlighting, plus a "★ Bookmarked"
-  toggle. Facets compose.
-- **Code changes (v2)** — see the exact edits each prompt produced, reconstructed read-only from the
-  transcript and grouped per turn.
-- **Explain (v3)** — an AI summary of what a turn did, produced **only** through VS Code's Language Model
-  API (`vscode.lm`) — the same trust boundary as your existing Copilot. No new keys, no external calls.
-- **Turn Groups + split-view Contents (v4)** — save spans of contiguous turns as a "group" that behaves
-  like a super-turn (bookmark it, explain it as a whole), navigated from a split-view Contents pane.
-- **Settings page (v5)** — an in-app, Copilot-styled settings view (opened from a small gear in the
-  bottom-left) that gathers every preference in one place: behavior toggles, which sections an Explain
-  includes, three tone dials that shape how it reads, and a color-contrast control.
-- **Liveness & friendly degrade** — new turns appear automatically (preserving expand state and scroll
-  position, with a "New turns ↓" pill); calm banners explain any unknown/newer format, always reassuring
-  that the view is read-only.
+- **📖 Conversation reader** — auto-follows your current Copilot session and renders every turn as a
+  collapsible "cloud box." Collapsed by default (prompt only, truncated with `…`); expand for the full prompt
+  and Copilot's answer with safe Markdown, code blocks, inline action chips (edited / tool / reference) in
+  order, and reasoning behind a toggle.
+- **🔖 Bookmarks + Contents rail** — one click stars a turn (with an optional name); a session-ordered
+  Contents rail acts as a table of contents you can click to jump to and highlight any turn. Rename or delete
+  on hover.
+- **🔍 Filter bar** — text search across prompt, answer, and label with match highlighting, plus a
+  **★ Bookmarked-only** toggle. Facets compose.
+- **📝 Code changes** — see the exact edits each prompt produced, reconstructed read-only from the transcript
+  and grouped per turn.
+- **💡 Explain** — an AI summary of what a turn did, produced **only** through VS Code's Language Model API
+  (the same trust boundary as your existing Copilot — no new keys, no external calls). Choose a turn-by-turn
+  or an overall explanation.
+- **🗂️ Turn Groups** — save a span of contiguous turns as a "group" that behaves like a super-turn: bookmark
+  it, explain it as a whole, and navigate it from a split-view Contents pane.
+- **⚙️ In-app settings** — a Copilot-styled settings page (opened from a gear in the corner) that gathers
+  every preference in one place: behavior toggles, which sections an Explain includes, tone dials that shape
+  how it reads, and a whole-theme color-contrast control (low → extra high).
+- **🔄 Liveness & friendly degrade** — new turns appear automatically, preserving your expand state and scroll
+  position (with a "New turns ↓" pill); calm banners explain any unknown or newer transcript format, always
+  reassuring you the view is read-only.
 
-## Install (for users)
+## Requirements
 
-You do **not** need to build anything to use Chat LandMarks — just install the packaged `.vsix`.
+- **VS Code** `1.90.0` or newer.
+- **GitHub Copilot Chat** installed and in use — Chat LandMarks reads its local session transcripts, so you
+  need at least one Copilot Chat session for there to be anything to show.
+- The **Explain** feature uses VS Code's Language Model API, which needs a model provider such as GitHub
+  Copilot.
 
-1. Download `chat-landmarks-<version>.vsix` from the [**Releases**](../../releases) page.
-2. In VS Code, open the Command Palette (`Cmd/Ctrl+Shift+P`) → **Extensions: Install from VSIX…** and pick
-   the downloaded file. (Or, from the Extensions view `⋯` menu → **Install from VSIX…**.)
-3. Reload if prompted. Open the **Chat LandMarks** icon in the Activity Bar, or run **Chat LandMarks: Open
-   Companion** from the Command Palette, to open the companion beside Copilot Chat.
+## Install
 
-Requires VS Code `1.90.0` or newer.
+You don't need to build anything — just install the packaged `.vsix`.
 
-## Build from source (for developers)
+1. Download **`chat-landmarks-<version>.vsix`** from the
+   [**latest release**](https://github.com/weaselchokingonachickenbone69/chat-landmarks/releases/latest).
+2. In VS Code, open the Command Palette (`Cmd/Ctrl + Shift + P`) → **Extensions: Install from VSIX…** and pick
+   the file. _(Or use the Extensions view `⋯` menu → **Install from VSIX…**.)_
+3. Reload if prompted.
+
+> Chat LandMarks is distributed as a VSIX through GitHub Releases — it isn't on the VS Code Marketplace (yet).
+
+## Usage
+
+Open the companion any of these ways:
+
+- Click the **Chat LandMarks icon** in the Activity Bar, then **Open Companion**.
+- Click the **🔖 Chat LandMarks** item in the status bar (bottom-right).
+- Run **Chat LandMarks: Open Companion** from the Command Palette.
+
+The companion opens beside your editor and immediately follows your active Copilot Chat session. From there:
+click a turn to expand it, hover to bookmark, use the Contents rail to jump around, group a span of turns, and
+open the gear for settings.
+
+## Build from source
 
 ```bash
 npm install
-npm test          # run the unit suite (Vitest) — 202 tests across the deep modules
+npm test          # Vitest — 208 unit tests across the deep modules
 npm run typecheck # tsc --noEmit
-npm run build     # bundle to dist/ (esbuild)
-npm run package   # build the shareable .vsix (vsce)
+npm run build     # bundle to dist/ with esbuild
+npm run package   # build the shareable .vsix with vsce
 ```
 
 Press **F5** ("Run Chat LandMarks") to launch an Extension Development Host, then open the companion from the
-Activity Bar icon, the `★ Chat LandMarks` status-bar item, or **Chat LandMarks: Open Companion**.
+Activity Bar icon, the status-bar item, or **Chat LandMarks: Open Companion**.
 
-## How it works
+## Architecture
 
-Deep, pure, unit-tested modules (no `vscode` dependency) do the real work; thin glue wires them to VS Code:
+Deep, pure, unit-tested modules (with **no `vscode` dependency**) do the real work; thin glue wires them to
+VS Code:
 
-- `src/transcript/` — replays Copilot's `.jsonl` append-log into a stable `Session` model (the one place
-  that knows Copilot's on-disk schema).
-- `src/response/` — maps Copilot response parts into ordered answer segments, action chips, reasoning, and
-  changed files.
-- `src/codechanges/` — reconstructs per-turn diffs from the transcript.
-- `src/explain/` — builds the grounded context + instructions sent to `vscode.lm` for summaries.
-- `src/bookmarks/`, `src/filter/`, `src/session/` — bookmark store, filter engine, and current-session
-  heuristic.
-- `src/host/`, `src/webview/`, `src/extension.ts` — filesystem access, the Markdown renderer + webview
-  client, and activation / messaging.
+| Module | Responsibility |
+| --- | --- |
+| `src/transcript/` | Replays Copilot's `.jsonl` append-log into a stable `Session` model — the one place that knows Copilot's on-disk schema. |
+| `src/response/` | Maps Copilot response parts into ordered answer segments, action chips, reasoning, and changed files. |
+| `src/codechanges/` | Reconstructs per-turn diffs from the transcript. |
+| `src/explain/` | Builds the grounded context + instructions sent to the Language Model API. |
+| `src/bookmarks/`, `src/filter/`, `src/session/` | Bookmark store, filter engine, and current-session heuristic. |
+| `src/host/`, `src/webview/`, `src/extension.ts` | Filesystem access, the Markdown renderer + webview client, and activation / messaging. |
 
 Pure modules are covered by Vitest; the VS Code glue is validated live in the Extension Development Host.
 
-## Releasing (for maintainers)
+## Releasing
 
-Releases are automated by [`.github/workflows/release.yml`](.github/workflows/release.yml). Pushing a
-version tag builds the `.vsix` from a clean checkout, runs the checks, and attaches it to a new GitHub
-Release:
+Releases are automated by [`.github/workflows/release.yml`](.github/workflows/release.yml). Pushing a version
+tag builds the `.vsix` from a clean checkout, runs the checks, and attaches it to a new GitHub Release:
 
 ```bash
-npm version patch     # or minor / major — bumps package.json and creates a vX.Y.Z commit + tag
-git push --follow-tags
+npm version patch      # or minor / major — bumps package.json and creates a vX.Y.Z commit + tag
+git push --follow-tags # pushes the commit and tag → triggers the workflow
 ```
 
 ## Privacy
 
 Everything is local and read-only. Chat LandMarks reads local Copilot session files and writes only local
-preference/bookmark files in VS Code's global storage. AI explanations go through VS Code's Language Model
-API — your existing Copilot trust boundary. There is no telemetry and nothing is sent to any third party.
+preference/bookmark files in VS Code's storage. AI explanations go through VS Code's Language Model API — your
+existing Copilot trust boundary. **There is no telemetry, and nothing is sent to any third party.**
+
+## Roadmap
+
+- A full **split-view layout mode** — a persistent table-of-contents column (all prompts, bookmarks
+  highlighted) beside the conversation.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © Advaith Giridhar
