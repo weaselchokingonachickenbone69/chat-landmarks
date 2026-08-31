@@ -1,7 +1,7 @@
 {
   "name": "chat-landmarks",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "displayName": "Chat LandMarks",
   "description": "Read-only companion that makes GitHub Copilot Chat sessions legible: navigate, bookmark, and search.",
   "publisher": "ShinyWalrus420",
