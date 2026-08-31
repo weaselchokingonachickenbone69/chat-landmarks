@@ -36,16 +36,16 @@ real chat.
 
 <table>
   <tr>
-    <td width="50%"><img src="image_3c4ae8.jpg" alt="Companion panel beside Copilot Chat" /><br/><sub>The companion beside native Copilot Chat</sub></td>
-    <td width="50%"><img src="image_3c4a92.jpg" alt="Per-turn code changes and AI Explanation" /><br/><sub>Per-turn code changes and AI explanations</sub></td>
+    <td width="50%"><img src="docs/screenshots/image_3c4ae8.jpg" alt="Companion panel beside Copilot Chat" /><br/><sub>The companion beside native Copilot Chat</sub></td>
+    <td width="50%"><img src="docs/screenshots/image_3c4a92.jpg" alt="Per-turn code changes and AI Explanation" /><br/><sub>Per-turn code changes and AI explanations</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="image_3c4ab2.png" alt="Bookmarks and Filter" /><br/><sub>Bookmarked turns and filtering</sub></td>
-    <td width="50%"><img src="image_3c4b0e.jpg" alt="Turn Groups and Contents Rail" /><br/><sub>Turn Groups and Contents rail</sub></td>
+    <td width="50%"><img src="docs/screenshots/image_3c4ab2.png" alt="Bookmarks and Filter" /><br/><sub>Bookmarked turns and filtering</sub></td>
+    <td width="50%"><img src="docs/screenshots/image_3c4b0e.jpg" alt="Turn Groups and Contents Rail" /><br/><sub>Turn Groups and Contents rail</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="image_3c9ca6.png" alt="Groups Sidebar" /><br/><sub>Navigating multiple groups</sub></td>
-    <td width="50%"><img src="image_3c9cc6.png" alt="In-app Settings" /><br/><sub>Detailed in-app settings</sub></td>
+    <td width="50%"><img src="docs/screenshots/image_3c9ca6.png" alt="Groups Sidebar" /><br/><sub>Navigating multiple groups</sub></td>
+    <td width="50%"><img src="docs/screenshots/image_3c9cc6.png" alt="In-app Settings" /><br/><sub>Detailed in-app settings</sub></td>
   </tr>
 </table>
 
