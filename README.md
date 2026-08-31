@@ -34,20 +34,20 @@ real chat.
 
 ## Screenshots
 
-_Screenshots coming soon._
-
-<!-- To add screenshots: drop PNGs in docs/screenshots/ and uncomment the table below.
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/companion.png" alt="Companion panel beside Copilot Chat" /><br/><sub>The companion beside Copilot Chat</sub></td>
-    <td width="50%"><img src="docs/screenshots/bookmarks.png" alt="Bookmarks and Contents rail" /><br/><sub>Bookmarks + Contents rail</sub></td>
+    <td width="50%"><img src="image_3c4ae8.jpg" alt="Companion panel beside Copilot Chat" /><br/><sub>The companion beside native Copilot Chat</sub></td>
+    <td width="50%"><img src="image_3c4a92.jpg" alt="Per-turn code changes and AI Explanation" /><br/><sub>Per-turn code changes and AI explanations</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/code-changes.png" alt="Per-turn code changes" /><br/><sub>Per-turn code changes</sub></td>
-    <td width="50%"><img src="docs/screenshots/explain.png" alt="Explain a turn" /><br/><sub>Explain a turn or a group</sub></td>
+    <td width="50%"><img src="image_3c4ab2.png" alt="Bookmarks and Filter" /><br/><sub>Bookmarked turns and filtering</sub></td>
+    <td width="50%"><img src="image_3c4b0e.jpg" alt="Turn Groups and Contents Rail" /><br/><sub>Turn Groups and Contents rail</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="image_3c9ca6.png" alt="Groups Sidebar" /><br/><sub>Navigating multiple groups</sub></td>
+    <td width="50%"><img src="image_3c9cc6.png" alt="In-app Settings" /><br/><sub>Detailed in-app settings</sub></td>
   </tr>
 </table>
--->
 
 ## Features
 
