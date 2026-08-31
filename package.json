@@ -4,7 +4,7 @@
   "version": "0.2.0",
   "displayName": "Chat LandMarks",
   "description": "Read-only companion that makes GitHub Copilot Chat sessions legible: navigate, bookmark, and search.",
-  "publisher": "chat-landmarks-dev",
+  "publisher": "ShinyWalrus420",
   "license": "MIT",
   "repository": {
     "type": "git",
